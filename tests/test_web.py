@@ -30,7 +30,7 @@ class WebTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.headers["referrer-policy"], "no-referrer")
         self.assertIn("connect-src 'self'", response.headers["content-security-policy"])
         self.assertIn("form-action 'none'", response.headers["content-security-policy"])
-        for path in ("style.css", "app.js", "owl.png", "favicon.ico"):
+        for path in ("style.css", "app.js", "directory.js", "owl.png", "favicon.ico"):
             self.assertIn(f'"./{path}"', response.text)
         self.assertIn('lang="tr"', response.text)
 
@@ -49,6 +49,7 @@ class WebTests(unittest.IsolatedAsyncioTestCase):
         assets = {
             "style.css": "text/css",
             "app.js": "text/javascript",
+            "directory.js": "text/javascript",
             "owl.png": "image/png",
             "favicon.ico": "image/x-icon",
             "shore.webp": "image/webp",

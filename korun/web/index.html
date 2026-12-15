@@ -8,6 +8,7 @@
   <title>Güvenle ara.</title>
   <link rel="icon" href="./favicon.ico" sizes="any">
   <link rel="stylesheet" href="./style.css">
+  <script src="./directory.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -62,7 +63,7 @@
       <h1 class="hero-title" id="hero-title"><span data-copy="hero">Güvenle</span> <em data-copy="heroEmphasis">ara.</em></h1>
       <form class="search-form" id="search-form" role="search" autocomplete="off">
         <svg class="icon search-icon" aria-hidden="true"><use href="#icon-search"/></svg>
-        <label class="sr-only" for="search-input" data-copy="searchLabel">Web araması veya bağlantı</label>
+        <label class="sr-only" id="search-label" for="search-input">Web araması veya bağlantı</label>
         <input id="search-input" type="search" placeholder="Web’de ara veya bir bağlantı yapıştır" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" dir="auto">
         <button class="clear-button" id="clear-button" type="button" aria-label="Arama kutusunu temizle" hidden>
           <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
@@ -71,6 +72,17 @@
           <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg>
         </button>
       </form>
+      <div class="search-options">
+        <div class="search-sources" id="search-sources" role="group" aria-label="Arama kaynağı">
+          <button id="source-web" type="button" aria-pressed="true" data-copy="web">Web</button>
+          <button id="source-directory" type="button" aria-pressed="false" data-copy="directory">Kurumlar</button>
+        </div>
+        <label class="safe-search-control" id="safe-search-control" hidden>
+          <input id="safe-search" type="checkbox" aria-describedby="safe-search-description" autocomplete="off" checked>
+          <span data-copy="safeSearch">Güvenli arama</span>
+          <span class="sr-only" id="safe-search-description" data-copy="safeSearchDescription">Destekleyen arama motorlarında yetişkin içeriğini filtreler.</span>
+        </label>
+      </div>
       <p class="privacy-note" id="privacy-note">
         <svg class="icon" aria-hidden="true"><use href="#icon-shield"/></svg>
         <span data-copy="privacy">Arama geçmişin kaydedilmez</span>
@@ -83,6 +95,11 @@
       <p class="result-summary" id="result-summary" hidden></p>
       <div id="result-state"></div>
       <ol class="result-list" id="result-list" role="list" hidden></ol>
+      <nav id="pagination" class="pagination" aria-label="Sonuç sayfaları" hidden>
+        <button id="previous-page" type="button" data-copy="previousPage" disabled>Önceki</button>
+        <span id="page-indicator"></span>
+        <button id="next-page" type="button" data-copy="nextPage" disabled>Sonraki</button>
+      </nav>
     </section>
     <div class="sr-only" id="announcement" role="status" aria-atomic="true"></div>
   </main>
@@ -95,8 +112,24 @@
       <h2 id="about-title" data-copy="about">Nasıl çalışır?</h2>
       <p data-copy="aboutChecks"></p>
       <p data-copy="aboutProvider"></p>
+      <p data-copy="aboutDirectory"></p>
       <p data-copy="aboutPrivacy"></p>
       <button class="action-button" id="demo-button" type="button" data-copy="demoAction">Örnek aramayı gör</button>
+    </div>
+  </dialog>
+
+  <dialog class="about-dialog warning-dialog" id="warning-dialog" aria-labelledby="warning-title" aria-describedby="warning-risk warning-domain">
+    <div class="dialog-content">
+      <h2 id="warning-title" data-copy="warningTitle">Şüpheli bağlantı</h2>
+      <p id="warning-risk"></p>
+      <p class="warning-target" id="warning-domain">
+        <span data-copy="warningTarget">Hedef adres</span>
+        <bdi id="warning-host" dir="ltr"></bdi>
+      </p>
+      <div class="warning-actions">
+        <button class="action-button" id="warning-cancel" type="button" autofocus data-copy="cancel">İptal</button>
+        <a class="secondary-button" id="warning-continue" rel="noreferrer" data-copy="continue">Devam et</a>
+      </div>
     </div>
   </dialog>
 </body>

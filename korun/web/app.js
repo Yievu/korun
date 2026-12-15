@@ -12,25 +12,34 @@ const copy = {
     searchLabel: "Web araması veya bağlantı",
     searchPlaceholder: "Web’de ara veya bir bağlantı yapıştır",
     shortPlaceholder: "Ara veya adres yapıştır",
+    directoryPlaceholder: "Kurum veya hizmet ara",
+    web: "Web",
+    directory: "Kurumlar",
+    searchSources: "Arama kaynağı",
+    safeSearch: "Güvenli arama",
+    safeSearchDescription: "Destekleyen arama motorlarında yetişkin içeriğini filtreler.",
     search: "Ara",
     clear: "Arama kutusunu temizle",
     close: "Kapat",
     privacy: "Arama geçmişin kaydedilmez",
     aboutChecks: "Bir bağlantı yapıştırdığında veya arama yaptığında alan adlarını bu uygulamadaki kurum kataloğuyla kontrol ederiz. Resmî alan adı etiketi yalnızca katalog eşleşmesini gösterir.",
-    aboutProvider: "Web aramalarında SearXNG, sorgunu seçili dış arama sağlayıcılarına iletir. Bağlantı kontrolü uygulamanın çalıştığı sunucuda yapılır.",
+    aboutProvider: "Web aramalarında SearXNG, sorgunu seçili dış arama sağlayıcılarına iletir. Güvenli arama, bu özelliği destekleyen motorlarda yetişkin içeriğini filtreler.",
+    aboutDirectory: "Kurumlar araması, cihazındaki doğrulanmış kurum kataloğunu kullanır. Bağlantı kontrolü, uygulamanın çalıştığı sunucuda yapılır.",
     aboutPrivacy: "Arama geçmişin kaydedilmez. Bir arama sonucunun sitesine ancak sen bağlantıya tıkladığında gidilir.",
     demoAction: "Örnek aramayı gör",
     demoNote: "Çevrimdışı örnek",
     demoQuery: "e-Devlet giriş",
     demoInfo: "Üç örnek, alan adı etiketlerinin nasıl çalıştığını gösterir.",
     demoTitles: ["e-Devlet Kapısı", "e-Devlet giriş sayfası", "Vatandaş rehberi"],
-    searchResults: "Arama sonuçları",
+    searchResults: "Web sonuçları",
+    directoryResults: "Kurum sonuçları",
     searchCount: (count) => `${count} sonuç`,
     analyzeResults: "Bağlantı kontrolü",
     loadingSearch: "Web’de aranıyor…",
     loadingAnalysis: "Bağlantı kontrol ediliyor…",
     emptyTitle: "Sonuç bulunamadı",
     emptyBody: "Farklı bir kelimeyle veya daha kısa bir sorguyla tekrar dene.",
+    directoryEmptyBody: "Kurumun adını, kısaltmasını veya aradığın hizmeti yazmayı dene.",
     errorTitle: "Arama tamamlanamadı",
     analysisErrorTitle: "Kontrol yapılamadı",
     errors: {
@@ -41,15 +50,29 @@ const copy = {
       search_timeout: "Arama sağlayıcısı zamanında yanıt vermedi.",
       timeout: "İstek zamanında tamamlanamadı.",
       connection: "Sunucuya ulaşılamadı.",
+      directory_unavailable: "Kurum kataloğu yüklenemedi.",
     },
-    offlineTitle: "Canlı arama çevrimdışı",
-    offlineBody: "Bu önizlemede canlı arama ve bağlantı kontrolü kullanılamıyor. Örnek aramayı çevrimdışı inceleyebilirsin.",
+    offlineTitle: "Web araması sunucuda çalışır",
+    offlineBody: "Bu dosyada Kurumlar araması çevrimdışı çalışır. Web’de aramak için yerel sunucuyu aç.",
+    offlineAnalysisBody: "Bir bağlantıyı kontrol etmek için yerel sunucuyu aç ve adresi arama kutusuna yapıştır.",
+    openWeb: "Yerel sunucuyu aç",
+    searchDirectory: "Kurumlarda ara",
     retry: "Tekrar dene",
     editSearch: "Sorguyu düzenle",
     enterQuery: "Bir arama yaz veya bağlantı yapıştır.",
     why: "Neden?",
     source: "Resmî kaynak",
     verified: "Son doğrulama",
+    engines: "Arama motorları",
+    pages: "Sonuç sayfaları",
+    previousPage: "Önceki",
+    nextPage: "Sonraki",
+    page: (number) => `Sayfa ${number}`,
+    warningTitle: "Şüpheli bağlantı",
+    warningTarget: "Hedef adres",
+    warningRisk: "Adres başka bir kurumu taklit ediyor olabilir.",
+    cancel: "İptal",
+    continue: "Devam et",
     statuses: {
       official: "Resmî alan adı",
       suspicious: "Şüpheli",
@@ -84,25 +107,34 @@ const copy = {
     searchLabel: "Web search or link",
     searchPlaceholder: "Search the web or paste a link",
     shortPlaceholder: "Search or paste a link",
+    directoryPlaceholder: "Search organizations",
+    web: "Web",
+    directory: "Organizations",
+    searchSources: "Search source",
+    safeSearch: "Safe search",
+    safeSearchDescription: "Filters adult content in search engines that support it.",
     search: "Search",
     clear: "Clear the search box",
     close: "Close",
     privacy: "Your search history isn’t saved",
     aboutChecks: "When you paste a link or run a search, we check domain names against this app’s catalog of organizations. The Official domain label indicates a catalog match only.",
-    aboutProvider: "For web searches, SearXNG sends your query to selected external search providers. Link checks run on the server hosting this app.",
+    aboutProvider: "For web searches, SearXNG sends your query to selected external search providers. Safe search filters adult content in engines that support it.",
+    aboutDirectory: "Organization search uses a catalog of verified organizations on your device. Link checks run on the server hosting this app.",
     aboutPrivacy: "Your search history isn’t saved. A result’s website is visited only when you click its link.",
     demoAction: "See an example search",
     demoNote: "Offline example",
     demoQuery: "e-Devlet login",
     demoInfo: "Three examples show how domain labels work.",
     demoTitles: ["e-Devlet Gateway", "e-Devlet login page", "Citizen’s guide"],
-    searchResults: "Search results",
+    searchResults: "Web results",
+    directoryResults: "Organization results",
     searchCount: (count) => count === 1 ? "1 result" : `${count} results`,
     analyzeResults: "Link check",
     loadingSearch: "Searching the web…",
     loadingAnalysis: "Checking the link…",
     emptyTitle: "No results found",
     emptyBody: "Try another word or a shorter search.",
+    directoryEmptyBody: "Try the organization’s name, its acronym, or the service you’re looking for.",
     errorTitle: "Search couldn’t be completed",
     analysisErrorTitle: "Check unavailable",
     errors: {
@@ -113,15 +145,29 @@ const copy = {
       search_timeout: "The search provider didn’t respond in time.",
       timeout: "The request didn’t finish in time.",
       connection: "The server couldn’t be reached.",
+      directory_unavailable: "The organization catalog couldn’t be loaded.",
     },
-    offlineTitle: "Live search is offline",
-    offlineBody: "Live search and link checking are unavailable in this preview. You can explore the example search offline.",
+    offlineTitle: "Web search runs on the server",
+    offlineBody: "Organization search works offline in this file. Open the local server to search the web.",
+    offlineAnalysisBody: "To check a link, open the local server and paste the address into the search box.",
+    openWeb: "Open the local server",
+    searchDirectory: "Search organizations",
     retry: "Try again",
     editSearch: "Edit your query",
     enterQuery: "Enter a search or paste a link.",
     why: "Why?",
     source: "Official source",
     verified: "Last verified",
+    engines: "Search engines",
+    pages: "Result pages",
+    previousPage: "Previous",
+    nextPage: "Next",
+    page: (number) => `Page ${number}`,
+    warningTitle: "Suspicious link",
+    warningTarget: "Destination",
+    warningRisk: "This address may be impersonating an organization.",
+    cancel: "Cancel",
+    continue: "Continue",
     statuses: {
       official: "Official domain",
       suspicious: "Suspicious",
@@ -192,12 +238,23 @@ const resultTitle = byId("results-title");
 const resultSummary = byId("result-summary");
 const resultState = byId("result-state");
 const resultList = byId("result-list");
+const sourceWeb = byId("source-web");
+const sourceDirectory = byId("source-directory");
+const safeSearch = byId("safe-search");
+const pagination = byId("pagination");
+const previousPage = byId("previous-page");
+const nextPage = byId("next-page");
+const warning = byId("warning-dialog");
+const warningContinue = byId("warning-continue");
 const announcement = byId("announcement");
 const compact = matchMedia("(max-width: 480px)");
 const offline = location.protocol === "file:";
 const httpPrefix = /^https?:\/\//i;
+const bareWww = /^www\.[^\s]+$/iu;
+const maxPage = 10;
 
 let language = "tr";
+let source = offline ? "directory" : "web";
 let view = { kind: "home" };
 let activeRequest = null;
 
@@ -208,8 +265,8 @@ function element(tag, className, text) {
   return node;
 }
 
-function action(label, callback) {
-  const button = element("button", "action-button", label);
+function action(label, callback, className = "action-button") {
+  const button = element("button", className, label);
   button.type = "button";
   button.addEventListener("click", callback);
   return button;
@@ -234,6 +291,25 @@ function resultLink(label, href) {
   return link;
 }
 
+function warnedLink(label, href, reason, domain) {
+  const button = action(label, () => {
+    const t = copy[language];
+    const host = new URL(href).hostname;
+    const risk = byId("warning-risk");
+    risk.textContent = `${t.reasons[reason]} ${t.warningRisk}`;
+    if (reason === "brand_in_subdomain" && domain && domain !== host) {
+      const actualDomain = element("bdi", "", domain);
+      actualDomain.dir = "ltr";
+      risk.append(` ${t.actualDomain} `, actualDomain, ".");
+    }
+    byId("warning-host").textContent = host;
+    warningContinue.href = href;
+    warning.showModal();
+  }, "result-warning-link");
+  button.setAttribute("aria-haspopup", "dialog");
+  return button;
+}
+
 function appendFact(list, label, value) {
   const definition = element("dd");
   definition.append(value);
@@ -256,11 +332,23 @@ function makeResult(result, isDemo) {
     meta.append(hostname);
   }
   meta.append(element("span", `status-badge ${status}`, t.statuses[status]));
+  if (!isDemo && Array.isArray(result.sources)) {
+    const engines = result.sources.filter((name) => typeof name === "string" && name.trim()).slice(0, 5);
+    if (engines.length) {
+      const names = element("span", "result-engines", engines.join(" · "));
+      names.prepend(element("span", "sr-only", `${t.engines} `));
+      meta.append(names);
+    }
+  }
 
   const title = element("h2");
   const titleText = result.title || host || t.analyzeResults;
   title.dir = "auto";
-  title.append(href ? resultLink(titleText, href) : titleText);
+  if (href && status === "suspicious") {
+    title.append(warnedLink(titleText, href, reason, analysis.domain));
+  } else {
+    title.append(href ? resultLink(titleText, href) : titleText);
+  }
   card.append(meta, title);
   if (result.snippet) {
     const snippet = element("p", "", result.snippet);
@@ -294,12 +382,44 @@ function makeResult(result, isDemo) {
   return item;
 }
 
-function stateCard(title, message, button) {
+function stateCard(title, message, ...controls) {
   const card = element("div", "state-card");
   card.append(element("h2", "", title), element("p", "", message));
-  if (button) card.append(button);
+  if (controls.length) {
+    const actions = element("div", "state-actions");
+    actions.append(...controls);
+    card.append(actions);
+  }
   resultState.append(card);
   return `${title}. ${message}`;
+}
+
+function directoryFallback(query) {
+  const button = action(copy[language].searchDirectory, () => {
+    source = "directory";
+    setInput(query);
+    runRequest({ type: "directory", query });
+  }, "secondary-button");
+  button.id = "directory-fallback";
+  return button;
+}
+
+function renderSearchOptions(isHome, isDemo, isAnalysis) {
+  sourceWeb.setAttribute("aria-pressed", String(source === "web"));
+  sourceDirectory.setAttribute("aria-pressed", String(source === "directory"));
+  byId("safe-search-control").hidden = offline || source !== "web" || isHome || isDemo || isAnalysis;
+  refreshPlaceholder();
+}
+
+function renderPagination() {
+  const page = view.request?.page ?? 1;
+  const hasWebResults = view.request?.type === "web" && view.kind === "results";
+  const showPages = (hasWebResults && view.cards.length > 0) ||
+    (page > 1 && (hasWebResults || view.kind === "error"));
+  pagination.hidden = !showPages;
+  previousPage.disabled = !showPages || page <= 1;
+  nextPage.disabled = !showPages || !view.hasMore || page >= maxPage;
+  if (showPages) byId("page-indicator").textContent = copy[language].page(page);
 }
 
 function render(preserveDetails = false) {
@@ -307,6 +427,7 @@ function render(preserveDetails = false) {
   const isHome = view.kind === "home";
   const isDemo = view.kind === "demo";
   const isAnalysis = view.request?.type === "analyze";
+  const isDirectory = view.request?.type === "directory";
   const isLoading = view.kind === "loading";
   const openReasons = preserveDetails
     ? Array.from(resultList.querySelectorAll("details"), (details) => details.open)
@@ -317,6 +438,8 @@ function render(preserveDetails = false) {
   byId("demo-note").hidden = !isDemo;
   results.hidden = isHome;
   results.setAttribute("aria-busy", String(isLoading));
+  renderSearchOptions(isHome, isDemo, isAnalysis);
+  renderPagination();
   resultSummary.hidden = true;
   resultSummary.textContent = "";
   resultState.replaceChildren();
@@ -325,7 +448,10 @@ function render(preserveDetails = false) {
   announcement.textContent = "";
   if (isHome) return;
 
-  resultTitle.textContent = isDemo ? t.demoQuery : isAnalysis ? t.analyzeResults : t.searchResults;
+  resultTitle.textContent = isDemo ? t.demoQuery
+    : isAnalysis ? t.analyzeResults
+    : isDirectory ? t.directoryResults
+    : t.searchResults;
   if (isLoading) {
     const loading = element("div", "loading-state");
     const spinner = element("span", "spinner");
@@ -337,7 +463,15 @@ function render(preserveDetails = false) {
     return;
   }
   if (view.kind === "offline") {
-    announcement.textContent = stateCard(t.offlineTitle, t.offlineBody, action(t.demoAction, showDemo));
+    const openWeb = resultLink(t.openWeb, "http://127.0.0.1:8000/");
+    openWeb.id = "open-web";
+    openWeb.className = "action-button";
+    if (isAnalysis) {
+      announcement.textContent = stateCard(t.analysisErrorTitle, t.offlineAnalysisBody, openWeb);
+    } else {
+      const controls = view.request.query ? [openWeb, directoryFallback(view.request.query)] : [openWeb];
+      announcement.textContent = stateCard(t.offlineTitle, t.offlineBody, ...controls);
+    }
     return;
   }
   if (view.kind === "error") {
@@ -349,7 +483,11 @@ function render(preserveDetails = false) {
         setInput(view.request.query);
         runRequest(view.request);
       });
-    announcement.textContent = stateCard(title, message, button);
+    const controls = [button];
+    if (view.request.type === "web" && !view.code.startsWith("invalid_")) {
+      controls.push(directoryFallback(view.request.query));
+    }
+    announcement.textContent = stateCard(title, message, ...controls);
     return;
   }
 
@@ -358,7 +496,7 @@ function render(preserveDetails = false) {
     title: t.demoTitles[index],
   })) : view.cards;
   if (!cards.length) {
-    announcement.textContent = stateCard(t.emptyTitle, t.emptyBody);
+    announcement.textContent = stateCard(t.emptyTitle, isDirectory ? t.directoryEmptyBody : t.emptyBody);
     return;
   }
   resultSummary.textContent = isDemo ? t.demoInfo : isAnalysis ? "" : t.searchCount(cards.length);
@@ -389,6 +527,18 @@ function cancelRequest() {
 
 async function runRequest(request, moveFocus = true) {
   cancelRequest();
+  if (request.type === "directory") {
+    let next;
+    try {
+      const cards = window.KorunDirectory.search(request.query, language);
+      if (!Array.isArray(cards)) throw new Error("invalid_directory");
+      next = { kind: "results", request, cards };
+    } catch {
+      next = { kind: "error", request, code: "directory_unavailable" };
+    }
+    showView(next, moveFocus);
+    return;
+  }
   if (offline) {
     showView({ kind: "offline", request }, moveFocus);
     return;
@@ -399,7 +549,12 @@ async function runRequest(request, moveFocus = true) {
   showView({ kind: "loading", request }, moveFocus);
   const timeout = setTimeout(() => controller.abort(), 12000);
   const isAnalysis = request.type === "analyze";
-  const body = isAnalysis ? { url: request.query } : { query: request.query, language };
+  const body = isAnalysis ? { url: request.query } : {
+    query: request.query,
+    language,
+    page: request.page,
+    safe_search: safeSearch.checked,
+  };
   let next;
   try {
     const response = await fetch(isAnalysis ? "/api/analyze" : "/api/search", {
@@ -415,7 +570,7 @@ async function runRequest(request, moveFocus = true) {
     if (response.ok) {
       const cards = isAnalysis ? [{ analysis: data }] : data.results;
       if (!Array.isArray(cards)) throw new Error("invalid_response");
-      next = { kind: "results", request, cards };
+      next = { kind: "results", request, cards, hasMore: !isAnalysis && data.has_more === true };
     } else {
       const code = typeof data.detail === "string" ? data.detail : "connection";
       next = { kind: "error", request, code };
@@ -433,7 +588,10 @@ async function runRequest(request, moveFocus = true) {
 
 function refreshPlaceholder() {
   const t = copy[language];
-  input.placeholder = compact.matches ? t.shortPlaceholder : t.searchPlaceholder;
+  const placeholder = source === "directory" ? t.directoryPlaceholder
+    : compact.matches ? t.shortPlaceholder : t.searchPlaceholder;
+  input.placeholder = placeholder;
+  byId("search-label").textContent = source === "directory" ? t.directoryPlaceholder : t.searchLabel;
 }
 
 function setLanguage(next) {
@@ -446,6 +604,8 @@ function setLanguage(next) {
   languageButton.setAttribute("aria-label", t.language);
   byId("language-code").textContent = language.toUpperCase();
   languageOptions.setAttribute("aria-label", t.languageOptions);
+  byId("search-sources").setAttribute("aria-label", t.searchSources);
+  pagination.setAttribute("aria-label", t.pages);
   for (const button of languageOptions.querySelectorAll("button")) {
     button.setAttribute("aria-pressed", String(button.dataset.language === language));
   }
@@ -456,7 +616,6 @@ function setLanguage(next) {
   submitButton.setAttribute("aria-label", t.search);
   byId("dialog-close").setAttribute("aria-label", t.close);
   input.setCustomValidity("");
-  refreshPlaceholder();
   render(true);
 }
 
@@ -479,21 +638,60 @@ function showDemo() {
   showView({ kind: "demo" }, true);
 }
 
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
+function submitQuery(moveFocus = true) {
   const value = input.value.trim();
   const t = copy[language];
-  const type = httpPrefix.test(value) ? "analyze" : "search";
-  const query = type === "analyze" ? value : value.replace(/\s+/gu, " ");
+  const isWww = bareWww.test(value);
+  const type = httpPrefix.test(value) || isWww ? "analyze" : source;
+  const query = isWww ? `https://${value}` : type === "analyze" ? value : value.replace(/\s+/gu, " ");
   const maxLength = type === "analyze" ? 4096 : 300;
-  if (!query || Array.from(query).length > maxLength) {
+  if (!query || query.length > maxLength * 2 || Array.from(query).length > maxLength) {
     input.setCustomValidity(!query ? t.enterQuery : t.errors[type === "analyze" ? "invalid_url" : "invalid_request"]);
     input.reportValidity();
-    return;
+    return false;
   }
   setInput(query);
-  runRequest({ type, query });
+  runRequest({ type, query, page: 1 }, moveFocus);
+  return true;
+}
+
+function chooseSource(next) {
+  if (source === next) return;
+  source = next;
+  input.setCustomValidity("");
+  const value = input.value.trim();
+  if (view.request?.type === "analyze" && view.request.query === value) {
+    renderSearchOptions(false, false, true);
+    return;
+  }
+  if ((view.kind !== "home" || (offline && next === "web")) && value && submitQuery(false)) return;
+  if (offline && next === "web" && !value) {
+    runRequest({ type: "web", query: "", page: 1 }, false);
+    return;
+  }
+  cancelRequest();
+  showView({ kind: "home" });
+}
+
+function goToPage(page, moveFocus = true) {
+  const request = view.request;
+  if (request?.type !== "web" || page < 1 || page > maxPage) return;
+  setInput(request.query);
+  runRequest({ ...request, page }, moveFocus);
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  submitQuery();
 });
+
+sourceWeb.addEventListener("click", () => chooseSource("web"));
+sourceDirectory.addEventListener("click", () => chooseSource("directory"));
+safeSearch.addEventListener("change", () => {
+  if (view.request?.type === "web") goToPage(1, false);
+});
+previousPage.addEventListener("click", () => goToPage(view.request.page - 1));
+nextPage.addEventListener("click", () => goToPage(view.request.page + 1));
 
 input.addEventListener("input", () => {
   clearButton.hidden = !input.value;
@@ -514,6 +712,7 @@ clearButton.addEventListener("click", () => {
 
 homeButton.addEventListener("click", () => {
   cancelRequest();
+  if (offline) source = "directory";
   setInput("");
   showView({ kind: "home" });
   scrollTo(0, 0);
@@ -536,8 +735,8 @@ languageOptions.addEventListener("click", (event) => {
   setLanguageMenu(false, true);
   if (next === language) return;
   setLanguage(next);
-  if (view.request?.type === "search" && !offline && view.kind !== "error") {
-    runRequest(view.request, false);
+  if (view.kind !== "error" && (view.request?.type === "directory" || (view.request?.type === "web" && !offline))) {
+    runRequest({ ...view.request, page: 1 }, false);
   }
 });
 document.addEventListener("pointerdown", (event) => {
@@ -550,6 +749,11 @@ about.addEventListener("click", (event) => {
   if (event.target === about) about.close();
 });
 byId("demo-button").addEventListener("click", showDemo);
+byId("warning-cancel").addEventListener("click", () => warning.close());
+warning.addEventListener("click", (event) => {
+  if (event.target === warning) warning.close();
+});
+warning.addEventListener("close", () => warningContinue.removeAttribute("href"));
 
 compact.addEventListener("change", refreshPlaceholder);
 setLanguage(language);
