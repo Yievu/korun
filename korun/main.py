@@ -11,6 +11,7 @@ from pydantic import BaseModel
 
 from . import analysis
 from .models import (
+    MAX_SEARCH_PAGE,
     MAX_URL_LENGTH,
     Analysis,
     AnalysisError,
@@ -19,12 +20,21 @@ from .models import (
     SearchResponse,
     SearchResult,
 )
-from .search import SearchTimeout, SearchUnavailable, fetch_results, plain_text
+from .search import (
+    SearchTimeout,
+    SearchUnavailable,
+    fetch_results,
+    plain_text,
+    result_sources,
+    result_url,
+    upstream_ready,
+)
 
 
 WEB_DIRECTORY = Path(__file__).with_name("web")
 WEB_ASSETS = {
     "app.js": "text/javascript",
+    "directory.js": "text/javascript",
     "style.css": "text/css",
     "favicon.ico": "image/x-icon",
     "owl.png": "image/png",
@@ -76,7 +86,9 @@ def create_app(
         or base_url.fragment
     ):
         raise ValueError("SEARXNG_URL must be an HTTP(S) base URL")
-    endpoint = base_url.copy_with(path=base_url.path.rstrip("/") + "/search")
+    base_path = base_url.path.rstrip("/")
+    endpoint = base_url.copy_with(path=base_path + "/search")
+    health_endpoint = base_url.copy_with(path=base_path + "/healthz")
     app_name = os.getenv("APP_NAME")
     app = FastAPI(
         title=app_name or "Korun",
@@ -107,6 +119,12 @@ def create_app(
     async def health() -> dict[str, Literal["ok"]]:
         return {"status": "ok"}
 
+    @app.get("/ready", include_in_schema=False)
+    async def ready():
+        if await upstream_ready(health_endpoint, search_timeout, search_transport):
+            return {"status": "ready"}
+        return JSONResponse(status_code=503, content={"status": "unavailable"})
+
     @app.post(
         "/api/analyze",
         responses={422: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
@@ -131,12 +149,15 @@ def create_app(
     )
     async def search(request: SearchRequest) -> SearchResponse:
         try:
-            raw_results = await fetch_results(endpoint, request, search_timeout, search_transport)
+            raw_results, has_more = await fetch_results(
+                endpoint, request, search_timeout, search_transport
+            )
         except SearchTimeout:
             raise HTTPException(status_code=504, detail="search_timeout") from None
         except SearchUnavailable:
             raise HTTPException(status_code=502, detail="search_unavailable") from None
         results = []
+        targets = set()
         for raw in raw_results:
             if not isinstance(raw, dict):
                 continue
@@ -148,17 +169,26 @@ def create_app(
                 hostname = analysis.validate_url(url)
             except ValueError:
                 continue
+            url, target = result_url(url, hostname)
+            if target in targets:
+                continue
+            targets.add(target)
             results.append(
                 SearchResult(
                     url=url,
                     title=plain_text(raw.get("title"), 300) or hostname,
                     snippet=plain_text(raw.get("content"), 600),
                     analysis=inspect_link(url, hostname),
+                    sources=result_sources(raw),
                 )
             )
             if len(results) == 20:
                 break
-        return SearchResponse(page=request.page, results=results)
+        return SearchResponse(
+            page=request.page,
+            results=results,
+            has_more=bool(results) and request.page < MAX_SEARCH_PAGE and has_more is not False,
+        )
 
     @app.get("/{asset_name}", include_in_schema=False)
     async def web_asset(asset_name: str):

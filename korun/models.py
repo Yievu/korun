@@ -1,9 +1,18 @@
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    StringConstraints,
+    field_validator,
+    model_serializer,
+)
 
 
 MAX_URL_LENGTH = 4096
+MAX_SEARCH_PAGE = 10
 Url = Annotated[str, StringConstraints(min_length=1, max_length=MAX_URL_LENGTH)]
 
 
@@ -20,7 +29,8 @@ class SearchRequest(BaseModel):
         str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)
     ]
     language: Literal["tr", "en"] = "tr"
-    page: int = Field(default=1, ge=1, le=10)
+    page: int = Field(default=1, ge=1, le=MAX_SEARCH_PAGE)
+    safe_search: bool = True
 
     @field_validator("query")
     @classmethod
@@ -50,8 +60,17 @@ class SearchResult(BaseModel):
     title: str
     snippet: str
     analysis: Annotated[Analysis | AnalysisError, Field(discriminator="status")]
+    sources: list[str] = Field(default_factory=list)
+
+    @model_serializer(mode="wrap")
+    def omit_empty_sources(self, handler: SerializerFunctionWrapHandler):
+        data = handler(self)
+        if not self.sources:
+            data.pop("sources", None)
+        return data
 
 
 class SearchResponse(BaseModel):
     page: int
     results: list[SearchResult]
+    has_more: bool

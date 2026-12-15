@@ -5,6 +5,7 @@ general:
   enable_metrics: false
 
 search:
+  safe_search: 2
   autocomplete: ""
   favicon_resolver: ""
   formats:

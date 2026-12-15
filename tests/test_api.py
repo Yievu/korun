@@ -10,13 +10,13 @@ from korun.main import create_app
 
 
 class ApiTests(unittest.IsolatedAsyncioTestCase):
-    def client(self, handler=None, *, timeout=8.0):
+    def client(self, handler=None, *, timeout=8.0, base_url="http://searxng:8080"):
         if handler is None:
             def handler(request):
                 self.fail(f"Unexpected outbound request: {request.method} {request.url}")
 
         app = create_app(
-            searxng_url="http://searxng:8080",
+            searxng_url=base_url,
             search_timeout=timeout,
             search_transport=httpx.MockTransport(handler),
         )
@@ -32,6 +32,46 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await client.get("/docs")).status_code, 404)
         paths = (await client.get("/openapi.json")).json()["paths"]
         self.assertEqual(set(paths), {"/health", "/api/analyze", "/api/search"})
+
+    async def test_readiness_checks_only_internal_health_without_a_query(self):
+        def handler(request):
+            self.assertEqual(request.method, "GET")
+            self.assertEqual(str(request.url), "http://searxng:8080/prefix/healthz")
+            self.assertEqual(request.content, b"")
+            self.assertNotIn("cookie", request.headers)
+            return httpx.Response(200, text="OK")
+
+        client = self.client(handler, base_url="http://searxng:8080/prefix/")
+        response = await client.get("/ready", headers={"Cookie": "private-name=private-value"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ready"})
+        self.assertEqual(response.headers["cache-control"], "no-store")
+
+    async def test_readiness_is_unavailable_during_upstream_errors(self):
+        for upstream in (
+            httpx.Response(404, text="upstream response"),
+            httpx.Response(302, headers={"Location": "https://external.example/healthz"}),
+            httpx.ConnectError("private upstream error"),
+        ):
+            with self.subTest(upstream=upstream):
+                def handler(request):
+                    self.assertEqual(str(request.url), "http://searxng:8080/healthz")
+                    if isinstance(upstream, Exception):
+                        raise upstream
+                    return upstream
+
+                response = await self.client(handler).get("/ready")
+                self.assertEqual(response.status_code, 503)
+                self.assertEqual(response.json(), {"status": "unavailable"})
+                self.assertEqual(response.headers["cache-control"], "no-store")
+
+        async def slow_handler(_request):
+            await asyncio.sleep(1)
+            self.fail("The readiness check was not cancelled")
+
+        response = await self.client(slow_handler, timeout=0.01).get("/ready")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json(), {"status": "unavailable"})
 
     async def test_analyze_uses_local_catalog(self):
         client = self.client()
@@ -96,10 +136,12 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             "pageno": ["3"],
             "format": ["json"],
             "categories": ["general"],
+            "safesearch": ["2"],
         })
 
-        self.assertEqual(set(response.json()), {"page", "results"})
+        self.assertEqual(set(response.json()), {"page", "results", "has_more"})
         self.assertEqual(response.json()["page"], 3)
+        self.assertIs(response.json()["has_more"], True)
         [result] = response.json()["results"]
         self.assertEqual(set(result), {"url", "title", "snippet", "analysis"})
         self.assertEqual(result["url"], "https://www.turkiye.gov.tr/?keep=2")
@@ -112,11 +154,92 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             form = parse_qs(request.content.decode())
             self.assertEqual(form["language"], ["tr"])
             self.assertEqual(form["pageno"], ["1"])
+            self.assertEqual(form["safesearch"], ["2"])
             return httpx.Response(200, json={"results": []})
 
         response = await self.client(handler).post("/api/search", json={"query": "merhaba"})
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"page": 1, "results": []})
+        self.assertEqual(response.json(), {"page": 1, "results": [], "has_more": False})
+
+    async def test_next_page_signals_respect_results_and_maximum_page(self):
+        result = {"url": "https://example.org"}
+        cases = (
+            (2, {"results": [result], "has_more": False}, False),
+            (2, {"results": [result], "has_more": True}, True),
+            (10, {"results": [result], "has_more": True}, False),
+            (3, {"results": [], "has_more": True}, False),
+            (3, {"results": [{"url": "javascript:alert(1)"}]}, False),
+        )
+        for page, payload, expected in cases:
+            with self.subTest(page=page, upstream=payload):
+                def handler(request):
+                    self.assertEqual(parse_qs(request.content.decode())["safesearch"], ["0"])
+                    return httpx.Response(200, json=payload)
+
+                response = await self.client(handler).post(
+                    "/api/search", json={"query": "query", "page": page, "safe_search": False}
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertIs(response.json()["has_more"], expected)
+
+    async def test_tracking_cleanup_deduplicates_and_preserves_other_query_data(self):
+        urls = [
+            "https://www.turkiye.gov.tr/?utm_source=test&return=%2Fpanel%2Fa&x=01&x=&fbclid=a#entry",
+            "https://WWW.TURKIYE.GOV.TR:443/?return=%2Fpanel%2Fa&x=01&x=&gclid=b#entry",
+            "https://example.org/signed?X-Amz-Signature=ABC&gclid=preserve",
+            "https://example.org/hmac?utm_medium=test&%73ig=ABC&retain=foo+bar",
+            "https://example.org/legacy?other=alpha;utm_source=preserve",
+            "https://example.org/malformed?other=%zz&utm_source=preserve",
+            "https://example.org/encoded?%75tm_source=x&source=preserve&ref=guide",
+            "https://example.org/target?utm_source=remove#section",
+            "https://example.org/target#second-section",
+            "http://example.org/target#section",
+        ]
+        client = self.client(lambda _: httpx.Response(200, json={
+            "results": [{"url": url, "title": f"Result {index}"} for index, url in enumerate(urls)],
+        }))
+        response = await client.post("/api/search", json={"query": "merhaba"})
+        self.assertEqual(response.status_code, 200)
+        results = response.json()["results"]
+        self.assertEqual([result["url"] for result in results], [
+            "https://www.turkiye.gov.tr/?return=%2Fpanel%2Fa&x=01&x=#entry",
+            *urls[2:6],
+            "https://example.org/encoded?source=preserve&ref=guide",
+            "https://example.org/target#section",
+            *urls[8:],
+        ])
+        self.assertEqual(results[0]["title"], "Result 0")
+        self.assertEqual(results[0]["analysis"]["status"], "official")
+
+    async def test_source_names_are_optional_plain_text_and_limited(self):
+        client = self.client(lambda _: httpx.Response(200, json={"results": [
+            {"url": "https://example.org/1", "engine": "google"},
+            {
+                "url": "https://example.org/2",
+                "engines": [
+                    "<b>Brave</b>", "brave", "duckduckgo web", 17, None,
+                    "<script>ignored</script>", "hidden\u202e", "https://example.org",
+                    "another", "a" * 61, "bing", "unneeded",
+                ],
+                "engine": "unneeded as well",
+            },
+            {"url": "https://example.org/3", "engine": "<img src=x>"},
+        ]}))
+        response = await client.post("/api/search", json={"query": "merhaba"})
+        first, second, third = response.json()["results"]
+        self.assertEqual(first["sources"], ["google"])
+        self.assertEqual(second["sources"], ["Brave", "duckduckgo web", "another", "a" * 60, "bing"])
+        self.assertNotIn("sources", third)
+
+    async def test_partial_engine_failure_keeps_results(self):
+        client = self.client(lambda _: httpx.Response(200, json={
+            "results": [{"url": "https://example.org", "engine": "brave"}],
+            "unresponsive_engines": [["google", "CAPTCHA"]],
+        }))
+        response = await client.post("/api/search", json={"query": "merhaba"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()["results"]), 1)
+        self.assertNotIn("CAPTCHA", response.text)
 
     async def test_search_result_limits(self):
         raw = {
@@ -124,7 +247,8 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             "title": "a" * 301,
             "content": "b" * 601,
         }
-        client = self.client(lambda _: httpx.Response(200, json={"results": [raw] * 21}))
+        upstream_results = [{**raw, "url": raw["url"] + f"/{index}"} for index in range(21)]
+        client = self.client(lambda _: httpx.Response(200, json={"results": upstream_results}))
         response = await client.post("/api/search", json={"query": "merhaba"})
         results = response.json()["results"]
         self.assertEqual(len(results), 20)
@@ -143,6 +267,9 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             {"query": marker, "page": 11},
             {"query": marker, "page": "2"},
             {"query": marker, "page": True},
+            {"query": marker, "safe_search": "true"},
+            {"query": marker, "safe_search": 1},
+            {"query": marker, "safe_search": None},
             {"query": marker, "upstream_url": "http://example.com"},
         ]
         with self.assertNoLogs(level="WARNING"):
@@ -165,6 +292,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         cases = [
             httpx.Response(200, text=marker),
             httpx.Response(200, json={"results": marker}),
+            httpx.Response(200, json={"results": [], "unresponsive_engines": [[marker, "CAPTCHA"]]}),
             httpx.Response(200, content=too_large),
             httpx.Response(503, json={"query": marker}),
             httpx.Response(307, headers={"Location": "https://external.example/" + marker}),

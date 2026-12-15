@@ -14,7 +14,7 @@ services:
     environment:
       SEARXNG_SECRET: ${SEARXNG_SECRET:?Generate SEARXNG_SECRET in .env before starting}
       SEARXNG_SETTINGS_PATH: /etc/korun/searxng.yml
-      GRANIAN_ACCESS_LOG: "false"
+      GRANIAN_LOG_ACCESS_ENABLED: "false"
     volumes:
       - ./searxng/settings.yml:/etc/korun/searxng.yml:ro
     tmpfs:
