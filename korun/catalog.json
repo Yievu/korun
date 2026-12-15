@@ -1,0 +1,96 @@
+{
+  "organizations": [
+    {
+      "name": "e-Devlet Kapısı",
+      "approved_hosts": [
+        "www.turkiye.gov.tr",
+        "giris.turkiye.gov.tr",
+        "www.xn--trkiye-3ya.gov.tr"
+      ],
+      "source": "https://www.turkiye.gov.tr/bilgilendirme?konu=guvenlik",
+      "verified_at": "2026-12-15",
+      "reviewer": "OpenAI web review"
+    },
+    {
+      "name": "PTT",
+      "approved_hosts": [
+        "www.ptt.gov.tr"
+      ],
+      "source": "https://www.turkiye.gov.tr/ptt-genel-mudurlugu",
+      "verified_at": "2026-12-15",
+      "reviewer": "OpenAI web review"
+    },
+    {
+      "name": "Sosyal Güvenlik Kurumu",
+      "approved_hosts": [
+        "www.sgk.gov.tr"
+      ],
+      "source": "https://www.turkiye.gov.tr/sosyal-guvenlik-kurumu",
+      "verified_at": "2026-12-15",
+      "reviewer": "OpenAI web review"
+    },
+    {
+      "name": "Gelir İdaresi Başkanlığı",
+      "approved_hosts": [
+        "www.gib.gov.tr"
+      ],
+      "source": "https://www.turkiye.gov.tr/gelir-idaresi-baskanligi",
+      "verified_at": "2026-12-15",
+      "reviewer": "OpenAI web review"
+    },
+    {
+      "name": "Millî Eğitim Bakanlığı",
+      "approved_hosts": [
+        "www.meb.gov.tr"
+      ],
+      "source": "https://www.turkiye.gov.tr/milli-egitim-bakanligi",
+      "verified_at": "2026-12-15",
+      "reviewer": "OpenAI web review"
+    },
+    {
+      "name": "Akbank",
+      "approved_hosts": [
+        "www.akbank.com"
+      ],
+      "source": "https://www.akbank.com/",
+      "verified_at": "2026-12-15",
+      "reviewer": "OpenAI web review"
+    },
+    {
+      "name": "Ziraat Bankası",
+      "approved_hosts": [
+        "www.ziraatbank.com.tr"
+      ],
+      "source": "https://www.ziraatbank.com.tr/tr",
+      "verified_at": "2026-12-15",
+      "reviewer": "OpenAI web review"
+    },
+    {
+      "name": "Garanti BBVA",
+      "approved_hosts": [
+        "www.garantibbva.com.tr"
+      ],
+      "source": "https://www.garantibbva.com.tr/",
+      "verified_at": "2026-12-15",
+      "reviewer": "OpenAI web review"
+    },
+    {
+      "name": "Aras Kargo",
+      "approved_hosts": [
+        "www.araskargo.com.tr"
+      ],
+      "source": "https://www.araskargo.com.tr/",
+      "verified_at": "2026-12-15",
+      "reviewer": "OpenAI web review"
+    },
+    {
+      "name": "Yurtiçi Kargo",
+      "approved_hosts": [
+        "www.yurticikargo.com"
+      ],
+      "source": "https://www.yurticikargo.com/",
+      "verified_at": "2026-12-15",
+      "reviewer": "OpenAI web review"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+services:
+  api:
+    build: .
+    environment:
+      SEARXNG_URL: http://searxng:8080
+      APP_NAME:
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - searxng
+
+  searxng:
+    image: docker.io/searxng/searxng:${SEARXNG_VERSION:-latest}
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET:?Generate SEARXNG_SECRET in .env before starting}
+      SEARXNG_SETTINGS_PATH: /etc/korun/searxng.yml
+      GRANIAN_ACCESS_LOG: "false"
+    volumes:
+      - ./searxng/settings.yml:/etc/korun/searxng.yml:ro
+    tmpfs:
+      - /etc/searxng
+      - /var/cache/searxng
+    logging:
+      driver: "none"

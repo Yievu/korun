@@ -1,0 +1,127 @@
+import os
+from typing import Literal
+
+import httpx
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+
+from . import analysis
+from .models import (
+    MAX_URL_LENGTH,
+    Analysis,
+    AnalysisError,
+    AnalyzeRequest,
+    SearchRequest,
+    SearchResponse,
+    SearchResult,
+)
+from .search import SearchTimeout, SearchUnavailable, fetch_results, plain_text
+
+
+class ErrorResponse(BaseModel):
+    detail: str
+
+
+def inspect_link(url: str, hostname: str) -> Analysis | AnalysisError:
+    try:
+        return Analysis.model_validate(analysis.analyze_url(url))
+    except Exception:
+        return AnalysisError(hostname=hostname)
+
+
+def create_app(
+    *,
+    searxng_url: str | None = None,
+    search_timeout: float = 8.0,
+    search_transport: httpx.AsyncBaseTransport | None = None,
+) -> FastAPI:
+    base_url = httpx.URL(searxng_url or os.getenv("SEARXNG_URL", "http://127.0.0.1:8080"))
+    if (
+        base_url.scheme not in {"http", "https"}
+        or not base_url.host
+        or base_url.userinfo
+        or base_url.query
+        or base_url.fragment
+    ):
+        raise ValueError("SEARXNG_URL must be an HTTP(S) base URL")
+    endpoint = base_url.copy_with(path=base_url.path.rstrip("/") + "/search")
+    app = FastAPI(
+        title=os.getenv("APP_NAME", "Korun"),
+        docs_url=None,
+        redoc_url=None,
+        redirect_slashes=False,
+    )
+
+    @app.middleware("http")
+    async def prevent_caching(request: Request, call_next):
+        response = await call_next(request)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(_request: Request, _exception: RequestValidationError):
+        return JSONResponse(status_code=422, content={"detail": "invalid_request"})
+
+    @app.get("/health")
+    async def health() -> dict[str, Literal["ok"]]:
+        return {"status": "ok"}
+
+    @app.post(
+        "/api/analyze",
+        responses={422: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+    )
+    async def analyze(request: AnalyzeRequest) -> Analysis:
+        try:
+            hostname = analysis.validate_url(request.url)
+        except ValueError:
+            raise HTTPException(status_code=422, detail="invalid_url") from None
+        result = inspect_link(request.url, hostname)
+        if isinstance(result, AnalysisError):
+            raise HTTPException(status_code=503, detail=result.reason)
+        return result
+
+    @app.post(
+        "/api/search",
+        responses={
+            422: {"model": ErrorResponse},
+            502: {"model": ErrorResponse},
+            504: {"model": ErrorResponse},
+        },
+    )
+    async def search(request: SearchRequest) -> SearchResponse:
+        try:
+            raw_results = await fetch_results(endpoint, request, search_timeout, search_transport)
+        except SearchTimeout:
+            raise HTTPException(status_code=504, detail="search_timeout") from None
+        except SearchUnavailable:
+            raise HTTPException(status_code=502, detail="search_unavailable") from None
+        results = []
+        for raw in raw_results:
+            if not isinstance(raw, dict):
+                continue
+            url = raw.get("url")
+            if not isinstance(url, str) or len(url) > MAX_URL_LENGTH:
+                continue
+            try:
+                url.encode("utf-8")
+                hostname = analysis.validate_url(url)
+            except ValueError:
+                continue
+            results.append(
+                SearchResult(
+                    url=url,
+                    title=plain_text(raw.get("title"), 300) or hostname,
+                    snippet=plain_text(raw.get("content"), 600),
+                    analysis=inspect_link(url, hostname),
+                )
+            )
+            if len(results) == 20:
+                break
+        return SearchResponse(page=request.page, results=results)
+
+    return app
+
+
+app = create_app()

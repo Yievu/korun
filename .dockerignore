@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!korun/
+!korun/**
+**/__pycache__
+**/*.pyc
