@@ -12,7 +12,7 @@ curl -sS http://127.0.0.1:8000/api/analyze \
   -d '{"url":"https://turkiye.gov.tr.giris.example"}'
 ```
 
-Yanıttaki `status` değeri `suspicious`, `reason` değeri `brand_in_subdomain` olur. `hostname` alanı adresin tamamını, `domain` alanı ise `giris.example` değerini gösterir. `organization`, `source` ve `verified_at` alanları varsa karşılaştırmada kullanılan kurum kaydını açıklar.
+Yanıttaki `status` değeri `suspicious`, `reason` değeri `brand_in_subdomain` olur. `hostname` alanı tam sunucu adını, `domain` alanı ise `giris.example` değerini gösterir. `organization`, `source` ve `verified_at` alanları varsa karşılaştırmada kullanılan kurum kaydını açıklar.
 
 | Durum | Anlamı |
 | --- | --- |

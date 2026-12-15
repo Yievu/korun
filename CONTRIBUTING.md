@@ -24,6 +24,14 @@ bash -n baslat.sh
 bash -n tools/install-linux.sh
 ```
 
+Arayüz testi için jsdom’u geçici bir klasöre kur. Test, ağ isteklerini örnek yanıtlarla karşılar. Komutlar Bash içindir.
+
+```bash
+ui_dir=$(mktemp -d)
+npm install --prefix "$ui_dir" --no-save --no-package-lock --ignore-scripts jsdom@28.1.0
+NODE_PATH="$ui_dir/node_modules" node tests/test_ui.cjs
+```
+
 Tek dosyalık çevrimdışı sürümü üretmek için `.venv/bin/python tools/build-standalone.py --output /tmp/korun.html` çalıştır ve dosyayı tarayıcıda aç. Arayüz değişikliklerinde iki dili, dar ekranı ve klavyeyle gezinmeyi dene. Örnek arama dışarıya sorgu göndermemeli.
 
 ## Değişikliğini paylaşmak
