@@ -700,7 +700,7 @@ body:not(.has-results) .search-area {
   }
 
   .search-form input {
-    font-size: 1rem;
+    font-size: max(16px, 1rem);
   }
 
   .submit-button {
@@ -725,10 +725,6 @@ body:not(.has-results) .search-area {
   .language {
     padding-inline-start: 0.5rem;
   }
-
-  .search-form input {
-    font-size: 0.9rem;
-  }
 }
 
 @media (max-height: 520px) {
@@ -737,7 +733,17 @@ body:not(.has-results) .search-area {
   }
 
   body:not(.has-results) .search-area {
-    inset-block-start: max(9rem, 39.5svh);
+    inset-block-start: max(8.6rem, 39.5svh);
+  }
+
+  body:not(.has-results) .search-form {
+    min-block-size: 3.6rem;
+    padding-block: 0.35rem;
+  }
+
+  body:not(.has-results) .submit-button {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
   }
 
   .hero-title {

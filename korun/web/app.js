@@ -11,7 +11,7 @@ const copy = {
     languageOptions: "Arayüz dili",
     searchLabel: "Web araması veya bağlantı",
     searchPlaceholder: "Web’de ara veya bir bağlantı yapıştır",
-    shortPlaceholder: "Ara veya bağlantı yapıştır",
+    shortPlaceholder: "Ara veya adres yapıştır",
     search: "Ara",
     clear: "Arama kutusunu temizle",
     close: "Kapat",
@@ -302,13 +302,15 @@ function stateCard(title, message, button) {
   return `${title}. ${message}`;
 }
 
-function render() {
+function render(preserveDetails = false) {
   const t = copy[language];
   const isHome = view.kind === "home";
   const isDemo = view.kind === "demo";
   const isAnalysis = view.request?.type === "analyze";
   const isLoading = view.kind === "loading";
-  const openReasons = Array.from(resultList.querySelectorAll("details"), (details) => details.open);
+  const openReasons = preserveDetails
+    ? Array.from(resultList.querySelectorAll("details"), (details) => details.open)
+    : [];
   document.body.classList.toggle("has-results", !isHome);
   byId("hero-title").hidden = !isHome;
   byId("privacy-note").hidden = !isHome;
@@ -343,7 +345,10 @@ function render() {
     const message = Object.hasOwn(t.errors, view.code) ? t.errors[view.code] : t.errors.connection;
     const button = view.code.startsWith("invalid_")
       ? action(t.editSearch, () => input.focus())
-      : action(t.retry, () => runRequest(view.request));
+      : action(t.retry, () => {
+        setInput(view.request.query);
+        runRequest(view.request);
+      });
     announcement.textContent = stateCard(title, message, button);
     return;
   }
@@ -452,7 +457,7 @@ function setLanguage(next) {
   byId("dialog-close").setAttribute("aria-label", t.close);
   input.setCustomValidity("");
   refreshPlaceholder();
-  render();
+  render(true);
 }
 
 function setLanguageMenu(open, returnFocus = false) {
