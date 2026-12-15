@@ -1,10 +1,12 @@
 import os
+from html import escape
+from pathlib import Path
 from typing import Literal
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel
 
 from . import analysis
@@ -18,6 +20,34 @@ from .models import (
     SearchResult,
 )
 from .search import SearchTimeout, SearchUnavailable, fetch_results, plain_text
+
+
+WEB_DIRECTORY = Path(__file__).with_name("web")
+WEB_ASSETS = {
+    "app.js": "text/javascript",
+    "style.css": "text/css",
+    "favicon.ico": "image/x-icon",
+    "owl.png": "image/png",
+    "shore.webp": "image/webp",
+    "shore-mobile.webp": "image/webp",
+    "ui.woff2": "font/woff2",
+    "ui-ext.woff2": "font/woff2",
+}
+WEB_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'none'; script-src 'self'; style-src 'self'; "
+        "img-src 'self'; font-src 'self'; connect-src 'self'; "
+        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    ),
+    "Referrer-Policy": "no-referrer",
+    "X-Content-Type-Options": "nosniff",
+}
+WEB_INDEX = (WEB_DIRECTORY / "index.html").read_text(encoding="utf-8")
+WEB_CONTENT = {
+    name: path.read_bytes()
+    for name in WEB_ASSETS
+    if (path := WEB_DIRECTORY / name).is_file()
+}
 
 
 class ErrorResponse(BaseModel):
@@ -47,8 +77,9 @@ def create_app(
     ):
         raise ValueError("SEARXNG_URL must be an HTTP(S) base URL")
     endpoint = base_url.copy_with(path=base_url.path.rstrip("/") + "/search")
+    app_name = os.getenv("APP_NAME")
     app = FastAPI(
-        title=os.getenv("APP_NAME", "Korun"),
+        title=app_name or "Korun",
         docs_url=None,
         redoc_url=None,
         redirect_slashes=False,
@@ -63,6 +94,14 @@ def create_app(
     @app.exception_handler(RequestValidationError)
     async def invalid_request(_request: Request, _exception: RequestValidationError):
         return JSONResponse(status_code=422, content={"detail": "invalid_request"})
+
+    @app.get("/", include_in_schema=False)
+    async def home():
+        page = WEB_INDEX
+        if app_name:
+            brand = f'<meta name="runtime-application-name" content="{escape(app_name)}">'
+            page = page.replace("</head>", f"  {brand}\n</head>", 1)
+        return HTMLResponse(page, headers=WEB_HEADERS)
 
     @app.get("/health")
     async def health() -> dict[str, Literal["ok"]]:
@@ -120,6 +159,12 @@ def create_app(
             if len(results) == 20:
                 break
         return SearchResponse(page=request.page, results=results)
+
+    @app.get("/{asset_name}", include_in_schema=False)
+    async def web_asset(asset_name: str):
+        if asset_name not in WEB_CONTENT:
+            raise HTTPException(status_code=404)
+        return Response(WEB_CONTENT[asset_name], media_type=WEB_ASSETS[asset_name], headers=WEB_HEADERS)
 
     return app
 
