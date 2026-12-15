@@ -1,82 +1,71 @@
-<p align="center"><img src="assets/brand/korun-192.png" alt="Korun simgesi, kanadında kapalı kilit olan beyaz baykuş" width="112" height="112"></p>
+<p align="center">
+  <img src="assets/brand/korun-cover.webp" width="100%" alt="Korun — Buzlu kıyıda dört kar baykuşu ve kilitli baykuş simgesi">
+</p>
 
-# Korun
+<p align="center"><strong>Aradığın siteyi bul. Bağlantıyı açmadan önce nereye gittiğini gör.</strong></p>
+<p align="center">
+  <a href="README.en.md">English</a> ·
+  <a href="#kurulum">Kurulum</a> ·
+  <a href="docs/API.md">API</a> ·
+  <a href="CONTRIBUTING.md">Katkı rehberi</a> ·
+  <a href="PLAN.md">Yol haritası</a>
+</p>
 
-Korun, bir arama sonucundaki adresin hangi kuruma benzediğini ve neden şüpheli göründüğünü açıklar. Adres kontrolü kendi makinenizde çalışır. Hedef sayfayı ziyaret etmez.
+**Korun**, kendi bilgisayarında çalıştırabileceğin bir arama motoru. Web sonuçlarını [SearXNG](https://docs.searxng.org/) üzerinden toplar. Her bağlantının alan adını [kurum kataloğuyla](korun/catalog.json) karşılaştırır ve olası taklitleri nedenleriyle gösterir. Arayüz Türkçe ve İngilizce çalışır.
 
-Arama kutusuna bir konu yazabilir ya da kontrol etmek istediğiniz tam bağlantıyı yapıştırabilirsiniz. **Web araması** için [SearXNG](https://docs.searxng.org/dev/search_api.html) ve internet bağlantısı gerekir. **Adres kontrolü** kendi Korun sunucunuzda çevrimdışı da çalışır.
+## İlk aramanı yap
 
-## Kurulumsuz önizleme
+Depoyu indirdikten sonra [korun/web/index.html](korun/web/index.html) dosyasını tarayıcında aç. **Kurumlar** sekmesinde `kargo takip`, `GİB` veya `e-Devlet giriş` ara. Bu dizin cihazında çalışır. Bir sonuca tıkladığında kurumun sitesine gidersin.
 
-Bu depoyu bilgisayarınıza indirdikten sonra [korun/web/index.html](korun/web/index.html) dosyasını tarayıcınızda açın. **Nasıl çalışır?** menüsünden **Örnek aramayı gör** seçeneğini kullanarak e-Devlet örneğindeki üç farklı adresi karşılaştırın. Demo sırasında dışarıya sorgu gönderilmez. Kendi sorgularınızı ve adreslerinizi denemek için yerel sunucuyu başlatın.
+**Nasıl çalışır? → Örnek aramayı gör** seçeneğiyle üç adresi karşılaştır. **Neden?** düğmesi eşleşen kuralı ve varsa kurumun kaynak sayfasını gösterir.
 
-## Docker Compose ile çalıştırma
+| Gördüğün adres | Etiket | Gerekçe |
+| --- | --- | --- |
+| `www.turkiye.gov.tr` | **Resmî alan adı** | Tam adres e-Devlet kaydıyla eşleşiyor. |
+| `turkiye.gov.tr.giris.example` | **Şüpheli** | Başta e-Devlet adresi görünse de asıl alan adı **giris.example**. |
+| `vatandas-rehberi.example` | **Bilinmiyor** | Katalog ve benzerlik kuralları bu adres için yeterli bilgi vermiyor. |
 
-Proje dizininde Docker Compose ve OpenSSL kullanarak ilk kurulumda SearXNG için rastgele bir anahtar üretin. Mevcut bir `.env` varsa `SEARXNG_SECRET` değerinin tanımlı olduğundan emin olun.
+Bunlar çevrimdışı demo örnekleri. Canlı aramada şüpheli bir bağlantıyı açmadan önce hedefi tekrar görebilir ve vazgeçebilirsin. **Resmî alan adı** etiketi sayfa içeriğinin güvenli olduğunu garanti etmez.
 
-```sh
-test -e .env || openssl rand -hex 32 | sed 's/^/SEARXNG_SECRET=/' > .env
-chmod 600 .env
-docker compose up --build
-```
+## Kurulum
 
-[Korun ana sayfasını açın](http://127.0.0.1:8000/). Arayüz ve API aynı adreste çalışır. SearXNG, Compose ağı içinde kalır. İlk açılışta arama servisi API'den daha geç hazır olabilir. Durdurmak için `docker compose down` kullanın.
-
-## İlk kontrol
-
-İkinci terminalde aşağıdaki isteği deneyin. `.example` uzantısı örnekler içindir.
-
-```sh
-curl -sS http://127.0.0.1:8000/api/analyze \
-  -H 'Content-Type: application/json' \
-  -d '{"url":"https://turkiye.gov.tr.giris.example"}'
-```
-
-Bu örnekte sonuç `suspicious` olur. Adresin başında `turkiye.gov.tr` görünse de asıl alan adı `giris.example` olur. Uyarı gerekçesi `brand_in_subdomain` olarak döner.
-
-| İstek | İşlev |
-|---|---|
-| `GET /health` | API'nin yanıt verdiğini gösterir. Arama sağlayıcılarını sınamaz. |
-| `POST /api/analyze` | JSON gövdesindeki `url` değerini yerel olarak kontrol eder. |
-| `POST /api/search` | `query` ile arar. `language` için `tr` veya `en`, `page` için 1–10 kabul eder. Varsayılanlar `tr` ve 1'dir. En fazla 20 sonuç döner. |
-| `GET /openapi.json` | İstek ve yanıt şemalarını verir. |
-
-Canlı arama örneği
+**Web** araması ve yapıştırdığın bağlantıların kontrolü için yerel sunucuyu başlat. Linux’ta Docker Compose, curl, OpenSSL ve tarayıcıyı otomatik açmak için xdg-open gerekir. Proje klasöründe şu komutu çalıştır.
 
 ```sh
-curl -sS http://127.0.0.1:8000/api/search \
-  -H 'Content-Type: application/json' \
-  -d '{"query":"millî parklar","language":"tr","page":1}'
+./baslat.sh
 ```
 
-### Bir sonucu yorumlama
+İlk çalıştırmada başlatıcı, eksikse `.env` dosyasını oluşturur ve servisler hazır olduğunda [127.0.0.1:8000](http://127.0.0.1:8000/) adresini açar. Docker’a erişemezse çevrimdışı kurum dizinini açar. Linux uygulama menüsüne simge eklemek için `./tools/install-linux.sh` çalıştır. Servisleri `docker compose down` ile durdurabilirsin.
 
-| Durum | Anlamı |
-|---|---|
-| `official` | Tam sunucu adı [kurum kataloğunda](korun/catalog.json) yer alıyor. Sayfa içeriğinin güvenli olduğu garanti edilmez. |
-| `suspicious` | Adres, bilinen bir kurumu taklit ediyor olabilir. Kurum ve kaynak alanları karşılaştırma için kullanılır. |
-| `unknown` | Kontrol tamamlandı. Yeterli kanıt bulunamadı. |
-| `error` | Bu arama sonucunun adresi kontrol edilemedi. Diğer sonuçlar gösterilebilir. |
+<details>
+<summary>Docker Compose ile elle başlatma</summary>
 
-Geçersiz istekler 422, arama hizmeti hataları 502, tekil adres kontrolü hizmet hataları 503 ve arama zaman aşımları 504 döner. İstemci, başlıkları ve açıklamaları düz metin olarak göstermelidir.
-
-### Gizlilik ve kapsam
-
-Arama sorguları SearXNG üzerinden seçilen dış arama sağlayıcılarına ulaşır. Korun sorgu geçmişi veya kullanıcı profili oluşturmaz. Dış hizmetlerin ve kendi eklediğiniz sunucuların günlük ayarlarını ayrıca inceleyin. İstemci bir bağlantıyı açtığında hedef siteye doğrudan bağlanır.
-
-Yerel kurallar adresi ve katalog kayıtlarını karşılaştırır. Sayfa içeriği, yönlendirmeler ve zararlı yazılımlar taranmaz. Alan adı ayrıştırması `tldextract` paketindeki çevrimdışı [Public Suffix List](https://publicsuffix.org/) kopyasına dayanır. Paket ve katalog güncellemelerinde eşleşme testlerini tekrar çalıştırın.
-
-## Python ile geliştirme
-
-Python 3.13 ve uv ile proje dizininden çalıştırın.
+Docker Compose ve OpenSSL bulunan bir POSIX kabuğunda proje klasöründen çalıştır. Mevcut bir `.env` kullanıyorsan içinde `SEARXNG_SECRET` tanımlı olmalı.
 
 ```sh
-uv venv --python 3.13
-uv pip install -r requirements.txt
-.venv/bin/python -m unittest discover -s tests -v
-.venv/bin/python -m uvicorn korun.main:app --host 127.0.0.1 --port 8000 --no-access-log
+if [ ! -e .env ]; then
+  (umask 077 && secret=$(openssl rand -hex 32) && printf 'SEARXNG_SECRET=%s\n' "$secret" > .env)
+fi
+docker compose up --build -d
 ```
 
-Testler dış arama sağlayıcılarına bağlanmaz. Docker dışında canlı arama için `SEARXNG_URL` varsayılan olarak `http://127.0.0.1:8080` adresini kullanır. SearXNG ayarlarında JSON çıktısı açık olmalıdır. `APP_NAME` ile sunucunun sunduğu arayüzdeki adı ve API başlığını değiştirebilirsiniz.
+[Korun’u aç](http://127.0.0.1:8000/). [Servis durumunu](http://127.0.0.1:8000/ready) kontrol edebilirsin. İlk açılışta imajların indirilmesi zaman alabilir.
 
-[Geliştirme planı](PLAN.md) · [Proje ve uygulama simgeleri](assets/brand/README.md)
+</details>
+
+## Araman nereye gider?
+
+| İşlem | Veri akışı |
+| --- | --- |
+| **Kurumlar** | Tarayıcın yerel dizini tarar. Sorgu cihazında kalır. |
+| **Web** | Korun, sorgunu SearXNG üzerinden dış arama motorlarına iletir. Varsayılan olarak açık olan **Güvenli arama**, destekleyen motorlardan yetişkin içeriğini filtrelemelerini ister. |
+| **Bağlantı kontrolü** | `https://`, `http://` veya `www.` ile başlayan bir adresi yapıştır. Korun sunucusu alan adını hedef siteye bağlanmadan kontrol eder. |
+
+Korun arama geçmişi tutmaz. Dış arama motorlarının ve açtığın sitelerin kendi gizlilik kuralları geçerlidir. İçerik filtresi her sonucu engelleyemeyebilir.
+
+---
+
+<p align="center">
+  <a href="assets/brand/README.md"><img src="assets/brand/korun-192.png" width="60" height="60" alt="Korun uygulama simgesi"></a><br>
+  <a href="assets/brand/README.md">Simgeler ve çizimler</a> · <a href="CONTRIBUTING.md">Kataloğa kurum ekle</a>
+</p>
