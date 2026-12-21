@@ -1,46 +1,46 @@
 <p align="center">
-  <img src="assets/brand/korun-cover.webp" width="100%" alt="Korun — Buzlu kıyıda dört kar baykuşu ve kilitli baykuş simgesi">
+  <img src="assets/brand/korun-cover.webp" width="100%" alt="Korun — Four snowy owls on an Arctic shore beside the owl and padlock emblem">
 </p>
 
-<p align="center"><strong>Aradığın siteyi bul. Bağlantıyı açmadan önce nereye gittiğini gör.</strong></p>
+<p align="center"><strong>Find a site and see where its links lead before you click.</strong></p>
 <p align="center">
-  <a href="README.en.md">English</a> ·
-  <a href="#kurulum">Kurulum</a> ·
+  <a href="README.tr.md">Türkçe</a> ·
+  <a href="#setup">Setup</a> ·
   <a href="docs/API.md">API</a> ·
-  <a href="CONTRIBUTING.md">Katkı rehberi</a> ·
-  <a href="PLAN.md">Yol haritası</a>
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="PLAN.md">Roadmap (TR)</a>
 </p>
 
-**Korun**, kendi bilgisayarında çalıştırabileceğin bir arama motoru. Web sonuçlarını [SearXNG](https://docs.searxng.org/) üzerinden toplar. Her bağlantının alan adını [kurum kataloğuyla](korun/catalog.json) karşılaştırır ve olası taklitleri nedenleriyle gösterir. Arayüz Türkçe ve İngilizce çalışır.
+**Korun** is a self-hosted search engine with a Turkish and English interface. It collects web results through [SearXNG](https://docs.searxng.org/), compares each hostname against a [directory of organizations in Türkiye](korun/catalog.json), and explains possible impersonation attempts.
 
-## İlk aramanı yap
+## Try it offline
 
-Depoyu indirdikten sonra [korun/web/index.html](korun/web/index.html) dosyasını tarayıcında aç. **Kurumlar** sekmesinde `kargo takip`, `GİB` veya `e-Devlet giriş` ara. Bu dizin cihazında çalışır. Bir sonuca tıkladığında kurumun sitesine gidersin.
+Download the repository and open [korun/web/index.html](korun/web/index.html) in your browser. Switch the interface to English. Under **Organizations**, try `kargo takip`, `GİB` or `e-Devlet giriş`. The directory runs in your browser. Opening a result takes you to the organization’s website.
 
-**Nasıl çalışır? → Örnek aramayı gör** seçeneğiyle üç adresi karşılaştır. **Neden?** düğmesi eşleşen kuralı ve varsa kurumun kaynak sayfasını gösterir.
+Open **How it works** and try the sample search. Select **Why?** to see the matching rule and the source for a directory entry.
 
-| Gördüğün adres | Etiket | Gerekçe |
+| Hostname | Label | Explanation |
 | --- | --- | --- |
-| `www.turkiye.gov.tr` | **Resmî alan adı** | Tam adres e-Devlet kaydıyla eşleşiyor. |
-| `turkiye.gov.tr.giris.example` | **Şüpheli** | Başta e-Devlet adresi görünse de asıl alan adı **giris.example**. |
-| `vatandas-rehberi.example` | **Bilinmiyor** | Katalog ve benzerlik kuralları bu adres için yeterli bilgi vermiyor. |
+| `www.turkiye.gov.tr` | **Official domain** | The full hostname matches the e-Devlet entry. |
+| `turkiye.gov.tr.giris.example` | **Suspicious** | The address starts with a familiar name, but the registered domain is **giris.example**. |
+| `vatandas-rehberi.example` | **Unknown** | Neither a directory entry nor a similarity rule matched. |
 
-Bunlar çevrimdışı demo örnekleri. Canlı aramada şüpheli bir bağlantıyı açmadan önce hedefi tekrar görebilir ve vazgeçebilirsin. **Resmî alan adı** etiketi sayfa içeriğinin güvenli olduğunu garanti etmez.
+The sample uses offline fixtures. In a live search, Korun asks you to confirm before opening a suspicious link. An exact hostname match cannot guarantee the safety of a page’s contents.
 
-## Kurulum
+## Setup
 
-**Web** araması ve yapıştırdığın bağlantıların kontrolü için yerel sunucuyu başlat. Linux’ta Docker Compose, curl, OpenSSL ve tarayıcıyı otomatik açmak için xdg-open gerekir. Proje klasöründe şu komutu çalıştır.
+Start the local server to search the web and check pasted links. On Linux, install Docker with Compose, curl, OpenSSL and xdg-open. From the repository root, run
 
 ```sh
 ./baslat.sh
 ```
 
-İlk çalıştırmada başlatıcı, eksikse `.env` dosyasını oluşturur ve servisler hazır olduğunda [127.0.0.1:8000](http://127.0.0.1:8000/) adresini açar. Docker’a erişemezse çevrimdışı kurum dizinini açar. Linux uygulama menüsüne simge eklemek için `./tools/install-linux.sh` çalıştır. Servisleri `docker compose down` ile durdurabilirsin.
+The launcher creates a secret in `.env` if the file is missing, starts the services and opens [127.0.0.1:8000](http://127.0.0.1:8000/). If Docker is unavailable, it opens the offline directory. Run `./tools/install-linux.sh` to add Korun to your application menu. Stop the services with `docker compose down`.
 
 <details>
-<summary>Docker Compose ile elle başlatma</summary>
+<summary>Start Docker Compose manually</summary>
 
-Docker Compose ve OpenSSL bulunan bir POSIX kabuğunda proje klasöründen çalıştır. Mevcut bir `.env` kullanıyorsan içinde `SEARXNG_SECRET` tanımlı olmalı.
+In a POSIX shell with Docker Compose and OpenSSL, run these commands from the project root. If you already have a `.env` file, check that it defines `SEARXNG_SECRET`.
 
 ```sh
 if [ ! -e .env ]; then
@@ -49,23 +49,23 @@ fi
 docker compose up --build -d
 ```
 
-[Korun’u aç](http://127.0.0.1:8000/). [Servis durumunu](http://127.0.0.1:8000/ready) kontrol edebilirsin. İlk açılışta imajların indirilmesi zaman alabilir.
+[Open Korun](http://127.0.0.1:8000/) or [check readiness](http://127.0.0.1:8000/ready). The first start may take a few minutes while Docker pulls the images.
 
 </details>
 
-## Araman nereye gider?
+## Where does my query go?
 
-| İşlem | Veri akışı |
+| Action | Data flow |
 | --- | --- |
-| **Kurumlar** | Tarayıcın yerel dizini tarar. Sorgu cihazında kalır. |
-| **Web** | Korun, sorgunu SearXNG üzerinden dış arama motorlarına iletir. Varsayılan olarak açık olan **Güvenli arama**, destekleyen motorlardan yetişkin içeriğini filtrelemelerini ister. |
-| **Bağlantı kontrolü** | `https://`, `http://` veya `www.` ile başlayan bir adresi yapıştır. Korun sunucusu alan adını hedef siteye bağlanmadan kontrol eder. |
+| **Organizations** | The browser searches its local copy of the directory. Your query stays on your device. |
+| **Web** | Korun sends the query through SearXNG to external search engines. Safe Search is on by default and asks supported engines to filter adult content. |
+| **Link check** | Paste a URL starting with `https://`, `http://` or `www.`. Your Korun server checks the hostname without visiting the destination. |
 
-Korun arama geçmişi tutmaz. Dış arama motorlarının ve açtığın sitelerin kendi gizlilik kuralları geçerlidir. İçerik filtresi her sonucu engelleyemeyebilir.
+Korun keeps no search history. External search engines and sites you visit have their own privacy policies. Content filters can miss results.
 
 ---
 
 <p align="center">
-  <a href="assets/brand/README.md"><img src="assets/brand/korun-192.png" width="60" height="60" alt="Korun uygulama simgesi"></a><br>
-  <a href="assets/brand/README.md">Simgeler ve çizimler</a> · <a href="CONTRIBUTING.md">Kataloğa kurum ekle</a>
+  <a href="assets/brand/README.md"><img src="assets/brand/korun-192.png" width="60" height="60" alt="Korun app icon"></a><br>
+  <a href="assets/brand/README.md">Icons and artwork</a> · <a href="CONTRIBUTING.md">Add an organization</a>
 </p>

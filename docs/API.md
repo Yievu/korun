@@ -1,6 +1,6 @@
 # Korun API
 
-[Kurulum](../README.md#kurulum) · [English setup](../README.en.md#setup) · [Yerel OpenAPI şeması](http://127.0.0.1:8000/openapi.json)
+[Kurulum](../README.tr.md#kurulum) · [English setup](../README.md#setup) · [Yerel OpenAPI şeması](http://127.0.0.1:8000/openapi.json)
 
 ## Bağlantı kontrolü
 
