@@ -54,9 +54,37 @@ class AnalyzeUrlTests(unittest.TestCase):
         self.assertEqual(analyze_url("https://turkiya.com")["reason"], "lookalike_domain")
         # Cyrillic small i in an IDN label resembles the known Turkish brand.
         self.assertEqual(analyze_url("https://turkіye.com")["reason"], "lookalike_domain")
-        for short_label in ("ptt.com", "sgk.example", "gib.com", "meb.com"):
-            with self.subTest(short_label=short_label):
-                self.assertEqual(analyze_url("https://" + short_label)["status"], "unknown")
+
+    def test_short_brand_labels_flag_exact_homoglyphs(self):
+        # An exact visual match on a domain that is not the official host is a
+        # spoof even when the brand label is shorter than six characters.
+        for spoof in ("ptt.com", "sgk.example", "gib.com", "meb.com"):
+            with self.subTest(spoof=spoof):
+                result = analyze_url("https://" + spoof)
+                self.assertEqual(result["status"], "suspicious")
+                self.assertEqual(result["reason"], "lookalike_domain")
+        for spoof in ("рtt.example", "mеb.example", "gіb.example"):
+            with self.subTest(spoof=spoof):
+                self.assertEqual(analyze_url("https://" + spoof)["reason"], "lookalike_domain")
+
+    def test_short_brand_labels_ignore_fuzzy_typos(self):
+        # One edit on a short label is more likely a different real name, so the
+        # six character guard still applies to fuzzy matches.
+        for value in ("sgb.example", "ptx.example", "meh.example"):
+            with self.subTest(value=value):
+                self.assertEqual(analyze_url("https://" + value)["status"], "unknown")
+
+    def test_single_adjacent_transposition_is_detected(self):
+        for spoof in ("trukiye.example", "akbnak.example"):
+            with self.subTest(spoof=spoof):
+                result = analyze_url("https://" + spoof)
+                self.assertEqual(result["status"], "suspicious")
+                self.assertEqual(result["reason"], "lookalike_domain")
+
+    def test_two_edits_are_still_allowed(self):
+        for value in ("trukiyee.example", "akbnakk.example"):
+            with self.subTest(value=value):
+                self.assertEqual(analyze_url("https://" + value)["status"], "unknown")
 
     def test_benign_mentions_are_not_flagged(self):
         for url in (

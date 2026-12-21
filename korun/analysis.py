@@ -101,6 +101,15 @@ def _edit_distance_at_most_one(left: str, right: str) -> bool:
         return True
     if abs(len(left) - len(right)) > 1:
         return False
+    if len(left) == len(right):
+        # A single adjacent transposition, e.g. "trukiye" for "turkiye" or
+        # "akbnak" for "akbank". A plain substitution check misses these
+        # because two positions differ while the distance is still one.
+        mismatched = [index for index, (a, b) in enumerate(zip(left, right)) if a != b]
+        if len(mismatched) == 2:
+            first, second = mismatched
+            if second == first + 1 and left[first] == right[second] and left[second] == right[first]:
+                return True
     if len(left) > len(right):
         left, right = right, left
     i = j = edits = 0
@@ -125,6 +134,10 @@ def _edit_distance_at_most_one(left: str, right: str) -> bool:
 _CONFUSABLES = str.maketrans({
     "а": "a", "ɑ": "a", "е": "e", "і": "i", "ı": "i", "ο": "o",
     "р": "p", "с": "c", "х": "x", "у": "y", "ӏ": "l", "ԁ": "d",
+    # Cyrillic letters that read as Latin ones in a domain label.
+    "к": "k", "т": "t", "м": "m", "н": "h", "в": "b",
+    # Greek letters that read as Latin ones in a domain label.
+    "α": "a", "ε": "e", "ι": "i", "ν": "v", "ρ": "p", "τ": "t",
 })
 
 
@@ -175,12 +188,21 @@ def _suspicion(hostname: str, domain: str) -> tuple[str, dict[str, object]] | No
     candidate = domain.split(".")[0]
     normalized_candidate = _visual_label(candidate)
     for _, official_domain, record, brand_label in roots:
+        if domain == official_domain:
+            continue
         normalized_brand = _visual_label(brand_label)
-        similar = normalized_candidate == normalized_brand or (
-            len(normalized_candidate) >= 6
-            and _edit_distance_at_most_one(normalized_candidate, normalized_brand)
-        )
-        if len(normalized_brand) >= 6 and similar and domain != official_domain:
+        if not normalized_brand:
+            continue
+        # An exact visual match on a domain that is not the official one is a
+        # spoof at any label length: Cyrillic "рtt" and plain "ptt.com" both
+        # read as PTT while the institution uses ptt.gov.tr.
+        if normalized_candidate == normalized_brand:
+            return "lookalike_domain", record
+        # Fuzzy matches stay limited to longer brands, where one edit is
+        # unlikely to be a different real institution.
+        if len(normalized_brand) >= 6 and _edit_distance_at_most_one(
+            normalized_candidate, normalized_brand
+        ):
             return "lookalike_domain", record
     return None
 
