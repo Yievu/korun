@@ -23,6 +23,10 @@ ALIASES = {
     "Akbank": ["akbank", "bank", "bankalar", "banking", "bank account", "finance"],
     "Ziraat Bankası": ["ziraat", "ziraat bank", "ziraat bankası", "agriculture bank", "bank", "bankalar", "banking"],
     "Garanti BBVA": ["garanti", "garanti bbva", "bbva", "bank", "bankalar", "banking"],
+    "Sağlık Bakanlığı": ["sağlık", "saglik bakanligi", "ministry of health", "health ministry"],
+    "Turkcell": ["turkcell", "mobil hat", "telekom", "mobile operator", "telecom"],
+    "Türkiye İş Bankası": ["iş bankası", "is bankasi", "isbank", "işbank", "bank", "bankalar", "banking"],
+    "Sürat Kargo": ["sürat", "surat kargo", "surat cargo", "cargo", "kargo", "shipment", "parcel delivery"],
     "Aras Kargo": ["aras", "aras kargo", "cargo", "kargo", "shipment", "parcel delivery"],
     "Yurtiçi Kargo": ["yurtiçi", "yurtici", "yurtiçi kargo", "cargo", "kargo", "shipment", "parcel delivery"],
 }
@@ -54,6 +58,10 @@ def render_directory() -> str:
     "Akbank": {{ tr: "Dijital bankacılık", en: "Digital banking" }},
     "Ziraat Bankası": {{ tr: "Bankacılık ve tarım kredileri", en: "Banking and agricultural loans" }},
     "Garanti BBVA": {{ tr: "Bankacılık ve kart hizmetleri", en: "Banking and card services" }},
+    "Sağlık Bakanlığı": {{ tr: "Sağlık hizmetleri", en: "Public health services" }},
+    "Turkcell": {{ tr: "Mobil iletişim hizmetleri", en: "Mobile services" }},
+    "Türkiye İş Bankası": {{ tr: "Bankacılık ve kart hizmetleri", en: "Banking and card services" }},
+    "Sürat Kargo": {{ tr: "Kargo gönderimi ve takibi", en: "Parcel shipping and tracking" }},
     "Aras Kargo": {{ tr: "Kargo gönderimi ve takibi", en: "Parcel shipping and tracking" }},
     "Yurtiçi Kargo": {{ tr: "Kargo gönderimi ve takibi", en: "Parcel shipping and tracking" }},
   }};
@@ -90,7 +98,7 @@ def render_directory() -> str:
         ? "giris.turkiye.gov.tr" : host;
       const url = `https://${{selectedHost}}${{selectedHost === "giris.turkiye.gov.tr" ? "/Giris/gir" : "/"}}`;
       const en = language === "en";
-      const title = en ? ({{"e-Devlet Kapısı":"e-Devlet Gateway", "Sosyal Güvenlik Kurumu":"Social Security Institution", "Gelir İdaresi Başkanlığı":"Revenue Administration", "Millî Eğitim Bakanlığı":"Ministry of National Education", "Ziraat Bankası":"Ziraat Bank", "Aras Kargo":"Aras Cargo", "Yurtiçi Kargo":"Yurtiçi Cargo"}}[record.name] || record.name) : record.name;
+      const title = en ? ({{"e-Devlet Kapısı":"e-Devlet Gateway", "Sosyal Güvenlik Kurumu":"Social Security Institution", "Gelir İdaresi Başkanlığı":"Revenue Administration", "Millî Eğitim Bakanlığı":"Ministry of National Education", "Ziraat Bankası":"Ziraat Bank", "Sağlık Bakanlığı":"Ministry of Health", "Sürat Kargo":"Sürat Cargo", "Aras Kargo":"Aras Cargo", "Yurtiçi Kargo":"Yurtiçi Cargo"}}[record.name] || record.name) : record.name;
       const snippet = descriptions[record.name]?.[en ? "en" : "tr"] ??
         (en ? `Official website of ${{title}}.` : `${{title}} için kurumun katalogda kayıtlı resmî internet sitesi.`);
       ranked.push({{ score, result: {{

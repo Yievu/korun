@@ -7,7 +7,7 @@ const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
 const catalog = JSON.parse(fs.readFileSync(path.join(root, "korun/catalog.json"), "utf8"));
 const source = fs.readFileSync(path.join(root, "korun/web/directory.js"), "utf8");
-const match = source.match(/const records = (\[.*?\]);\n  const fold/s);
+const match = source.match(/const records = (\[.*?\]);\r?\n  const fold/s);
 assert.ok(match, "generated directory metadata is missing");
 const generated = JSON.parse(match[1]);
 assert.equal(generated.length, catalog.organizations.length);
@@ -66,13 +66,23 @@ exact("Akbank", "Akbank");
 exact("akbank giriş", "Akbank");
 exact("Ziraat Bankası", "Ziraat Bankası");
 exact("Garanti BBVA", "Garanti BBVA");
+for (const [query, english, name, host] of [
+  ["saglik bakanligi", "ministry of health", "Sağlık Bakanlığı", "www.saglik.gov.tr"],
+  ["mobil hat", "mobile operator", "Turkcell", "www.turkcell.com.tr"],
+  ["iş bankası", "isbank", "Türkiye İş Bankası", "www.isbank.com.tr"],
+  ["sürat kargo", "surat cargo", "Sürat Kargo", "www.suratkargo.com.tr"],
+]) {
+  assert.equal(exact(query, name)[0].analysis.hostname, host);
+  exact(english, name, "en");
+  assert.deepEqual(names(host + ".example"), []);
+}
 exact("Aras Kargo", "Aras Kargo");
 exact("Yurtiçi Kargo", "Yurtiçi Kargo");
 assert.equal(exact("PTT kargo", "PTT")[0].snippet, "Posta ve kargo hizmetleri");
 assert.equal(exact("post office", "PTT", "en")[0].snippet, "Postal and parcel services");
-assert.deepEqual(names("kargo takip").sort(), ["Aras Kargo", "PTT", "Yurtiçi Kargo"]);
+assert.deepEqual(names("kargo takip").sort(), ["Aras Kargo", "PTT", "Sürat Kargo", "Yurtiçi Kargo"]);
 for (const query of ["bank", "bankalar"]) {
-  assert.deepEqual(names(query).sort(), ["Akbank", "Garanti BBVA", "Ziraat Bankası"]);
+  assert.deepEqual(names(query).sort(), ["Akbank", "Garanti BBVA", "Türkiye İş Bankası", "Ziraat Bankası"]);
 }
 assert.equal(exact("government portal", "e-Devlet Kapısı", "en")[0].title, "e-Devlet Gateway");
 process.stdout.write("Directory checks passed.\n");

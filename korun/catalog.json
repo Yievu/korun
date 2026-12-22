@@ -91,6 +91,42 @@
       "source": "https://www.yurticikargo.com/",
       "verified_at": "2026-12-15",
       "reviewer": "OpenAI web review"
+    },
+    {
+      "name": "Sağlık Bakanlığı",
+      "approved_hosts": [
+        "www.saglik.gov.tr"
+      ],
+      "source": "https://www.turkiye.gov.tr/saglik-bakanligi",
+      "verified_at": "2026-12-21",
+      "reviewer": "Yievu"
+    },
+    {
+      "name": "Turkcell",
+      "approved_hosts": [
+        "www.turkcell.com.tr"
+      ],
+      "source": "https://www.turkiye.gov.tr/turkcell",
+      "verified_at": "2026-12-21",
+      "reviewer": "Yievu"
+    },
+    {
+      "name": "Türkiye İş Bankası",
+      "approved_hosts": [
+        "www.isbank.com.tr"
+      ],
+      "source": "https://www.isbank.com.tr/",
+      "verified_at": "2026-12-21",
+      "reviewer": "Yievu"
+    },
+    {
+      "name": "Sürat Kargo",
+      "approved_hosts": [
+        "www.suratkargo.com.tr"
+      ],
+      "source": "https://www.suratkargo.com.tr/",
+      "verified_at": "2026-12-21",
+      "reviewer": "Yievu"
     }
   ]
 }
